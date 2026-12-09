@@ -1,0 +1,16 @@
+{
+  "name": "harvest-eras",
+  "productName": "Harvest Eras",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A desktop farming demo across eras",
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "electron .",
+    "package:win": "electron-packager . HarvestEras --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=^/distribution --ignore=^/dist --ignore=^/docs"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.6.2"
+  }
+}

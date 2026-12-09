@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>拾穗纪 · 桌面农场</title><link rel="stylesheet" href="farm.css"></head>
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>拾穗纪 · 桌面农场</title><link rel="stylesheet" href="farm.css"></head>
 <body>
 <main class="shell">
-<header><div><small>桌面农场 · 261208 AMD#1</small><h1>拾穗纪</h1></div><div class="wallet"><span id="era"></span><strong id="cash"></strong></div></header>
+<header><div><small>桌面农场 · 261209 AMD#2</small><h1>拾穗纪</h1></div><div class="wallet"><span id="era"></span><strong id="cash"></strong></div></header>
 <nav id="trail" aria-label="育种进度"></nav>
 <section class="landscape" aria-label="田间"><div class="sun"></div><div class="hill"></div><div id="plots"></div><div id="weather"></div></section>
 <div class="lower"><section class="card" id="task"></section><section class="card ledger"><h2>田间手记</h2><ol id="log"></ol></section></div>
-<footer><button id="compact" type="button">紧凑模式</button><span>游戏窗口内按空格做工 · 自动保存</span><button id="reset" type="button">重开</button></footer>
+<section id="desktop-tools" class="desktop-tools" hidden><button id="pin" type="button" aria-pressed="false">窗口置顶</button><label><input type="checkbox" id="background"> 办公时自动做工</label><span>电脑活跃时每 4 秒推进一次当前农活</span></section><footer><button id="compact" type="button">紧凑模式</button><span>游戏窗口内按空格做工 · 自动保存</span><button id="reset" type="button">重开</button></footer>
 <div id="notice" role="status" aria-live="polite"></div>
 </main>
 <script src="farm.js"></script>

@@ -41,6 +41,7 @@ function plot(icon, title, detail) {
   return '<div class="plot"><b aria-hidden="true">' + icon + '</b>' + title + '<div class="hint">' + detail + '</div></div>';
 }
 function temp() { return places[s.region].weather[s.season]; }
+function ancientCropReady() { return s.ancientCrop && Date.now() >= s.ancientCrop.readyAt; }
 function fieldUsed() { return s.used?.[s.region] === (s.cycle || 0); }
 function cropTimer() { return '<p id="timer"></p><progress id="growth" max="8" value="0" aria-label="生长进度"></progress>'; }
 function render() {
@@ -83,9 +84,12 @@ function render() {
       plot("🌱","种仓","母本 " + s.a + " 批 · 杂交种 " + s.f1 + " 袋");
     body = '<p>保持系帮助不育系留种。恢复系帮助生产可播种的杂交种。两块田都从不育系行收种。</p>' +
       '<label for="father">选择恢复系 </label>' + select("father",fathers,s.father) +
-      '<p class="stats">每批预计 ' + f.seeds + ' 袋杂交种 · 子代 ' + f.maturity + ' 个游戏日成熟</p>' +
+      '<p class="stats">每批预计 ' + f.seeds + ' 袋杂交种 · 子代 ' + f.maturity + ' 秒成熟（试玩节奏）</p>' +
       '<div class="actions">' + button("maintain","收取母本种") + button("three","用 1 批母本制杂交种",s.a>0,true) +
-      button("work","替田主做工 · 空格") + button("two","花 3 铜钱解锁两系试验",s.cash>=3&&s.f1>0) + '</div>';
+      button("work","替田主做工 · 空格") + button("two","花 3 铜钱解锁两系试验",s.cash>=3&&(s.f1>0||s.sold)) + '</div>' +
+      '<p id="ancient-crop-status" class="hint"></p><div class="actions">' +
+      button("plantHybrid","播种「"+fathers[s.lots?.[0] || s.father].name+"」杂交种",s.f1>0&&!s.ancientCrop) +
+      button("sellHybrid","收割并卖粮",ancientCropReady()) + '</div>';
   } else if (p === 6) {
     const upcoming = places[s.region].weather[(s.season+1)%4];
     cards = Object.values(places).map(v => plot("🏞️",v.name,v.weather.map((w,i)=>seasons[i]+" "+w).join(" · "))).join("");
@@ -107,6 +111,12 @@ function render() {
   timer();
 }
 function timer() {
+  const crop = $("ancient-crop-status");
+  if (crop) {
+    const remaining = s.ancientCrop ? Math.max(0, Math.ceil((s.ancientCrop.readyAt-Date.now())/1000)) : 0;
+    crop.textContent = s.ancientCrop ? (remaining ? "生产田 · 剩余 "+remaining+" 秒" : "生产田 · 可卖粮换 4 铜钱") : "生产田 · 等待播种";
+    document.querySelector('[data-act="sellHybrid"]').disabled = !ancientCropReady();
+  }
   const el = $("timer");
   if (!el) return;
   const remaining = Math.max(0, (s.at-Date.now())/1000);
@@ -134,8 +144,18 @@ function act(name) {
   if (name==="mud"&&p===4&&s.cash>=1&&!s.mud) { s.cash--; s.mud=true; record("获得火山泥，古代试验田首次制种时可额外收 1 袋种。"); }
   if (name==="jump"&&p===4&&s.cash>=3) { s.cash=Math.floor((s.cash-3)/2); s.phase++; record("进入古代。剩余贝壳按 2:1 兑换铜钱。"); }
   if (name==="maintain"&&p===5) { s.a++; record("从不育系行收取一批母本种。"); }
-  if (name==="three"&&p===5&&s.a>0) { const f=fathers[s.father]; s.a--; s.f1+=f.seeds; if(s.mud) {s.mud=false; s.f1++; record("施入火山泥，本批额外收获 1 袋种。");} else record("采用"+f.name+"，收获 "+f.seeds+" 袋杂交种。"); }
-  if (name==="two"&&p===5&&s.cash>=3&&s.f1>0) { s.cash-=3; s.phase++; s.light=1; s.twoSeeds=0; record("拿到光温敏母本。查看两地的季节，再安排制种。"); }
+  if (name==="three"&&p===5&&s.a>0) { const f=fathers[s.father]; s.a--; s.f1+=f.seeds; const lots=(s.lots ||= []); for(let i=0;i<f.seeds;i++) lots.push(s.father); if(s.mud) {s.mud=false; s.f1++; lots.push(s.father); record("施入火山泥，本批额外收获 1 袋种。");} else record("采用"+f.name+"，收获 "+f.seeds+" 袋杂交种。"); }
+  if (name==="plantHybrid"&&p===5&&s.f1>0&&!s.ancientCrop) {
+    const variety=s.lots?.shift() || s.father;
+    s.f1--;
+    s.ancientCrop={readyAt:Date.now()+fathers[variety].maturity*1000};
+    record("播下"+fathers[variety].name+"的杂交种。");
+  }
+  if (name==="sellHybrid"&&p===5&&ancientCropReady()) {
+    s.ancientCrop=null; s.cash+=4; s.sold=true;
+    record("出售生产田的粮食，获得 4 铜钱。");
+  }
+  if (name==="two"&&p===5&&s.cash>=3&&(s.f1>0||s.sold)) { s.cash-=3; s.phase++; s.light=1; s.twoSeeds=0; record("拿到光温敏母本。查看两地的季节，再安排制种。"); }
   if (name==="season"&&p===6) { s.season=(s.season+1)%4; s.cycle=(s.cycle||0)+1; record("试验时间推进到"+seasons[s.season]+"季。"); }
   if (name==="increase"&&p===6&&temp()==="凉"&&!fieldUsed()) { useField(); s.light+=2; record("母本在凉季繁殖，种仓增加 2 批母本。"); }
   if (name==="cross"&&p===6&&temp()==="暖"&&s.light>0&&!fieldUsed()) { useField(); s.light--; s.twoSeeds+=4; record("收获 4 袋两系杂交种。"); }
@@ -153,8 +173,27 @@ window.addEventListener("keydown",e=>{
   if(e.code==="Space" && !e.target.closest("button, select, input")) { e.preventDefault(); if(!e.repeat) act("work"); }
 });
 $("compact").onclick=()=>{const on=document.body.classList.toggle("tight"); $("compact").textContent=on?"展开模式":"紧凑模式";};
-$("reset").onclick=()=>{if(confirm("清除当前进度并从头试玩？")) {s=fresh(); save(); render();}};
+$("reset").onclick=()=>{if(confirm("清除当前进度并从头试玩？")) {s=fresh(); if (window.farmDesktop) $("background").checked=false; save(); render();}};
 setInterval(timer,250);
 render();
 
 
+
+if (window.farmDesktop) {
+  $("desktop-tools").hidden = false;
+  $("background").checked = Boolean(s.background);
+  $("background").addEventListener("change", () => {
+    s.background = $("background").checked;
+    save();
+  });
+  $("pin").addEventListener("click", async () => {
+    const pinned = await window.farmDesktop.togglePin();
+    $("pin").setAttribute("aria-pressed", String(pinned));
+    $("pin").textContent = pinned ? "取消置顶" : "窗口置顶";
+  });
+  setInterval(async () => {
+    if (!s.background || document.hasFocus() || ![0,3,4,5].includes(s.phase)) return;
+    const idle = await window.farmDesktop.idleSeconds();
+    if (s.background && !document.hasFocus() && idle < 4 && [0,3,4,5].includes(s.phase)) act("work");
+  }, 4000);
+}
