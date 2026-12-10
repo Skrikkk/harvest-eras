@@ -1,20 +1,31 @@
-# 拾穗纪 · Windows 桌面 Demo
+# 拾穗纪 · Harvest Eras
 
-261209 AMD#2 · 0.2.0
+**我想做一款放在电脑屏幕边缘的种田游戏。工作间隙花十秒做一个选择，下次回来能看到它怎样改变一片田。**
 
-解压试玩包后运行 HarvestEras.exe，请保留同目录的资源与 DLL。窗口内可用空格或点击按钮做工。可启用窗口置顶、紧凑模式和办公时自动做工。后台做工只使用系统空闲时长，以电脑活跃度推进农活。游戏进度保存在本机。
+这是一个可通关的 Windows 桌面原型。玩家带着现代农业知识穿越，通过农活、种植和交换集齐修复穿越器的零件。试玩从拾贝壳开始，经过古代稻田，最后交付一批两系杂交种。
 
-试玩从拾贝壳和种植开始。首次收获后解锁属性和人工授粉，再穿越至古代，完成三系制种与两系季节试验。生产田可播种杂交种并卖粮。两系允许换地点或快进到下一季。操作时间为 Demo 的缩短设置。
+**[下载 Windows x64 试玩包](https://github.com/Skrikkk/harvest-eras/releases/download/v0.2.0/HarvestEras-Windows-x64-0.2.0.zip)** · [设计案例](docs/design-case.md) · [构建与 Steam 交接](docs/build.md)
+
+解压后运行 `HarvestEras.exe`。点击按钮或在游戏内按空格做工。试玩时可以开启窗口置顶、紧凑模式和「办公时自动做工」。后台农活根据系统空闲时长推进，默认关闭。
+
+## 三个值得试玩的决定
+
+| 玩到哪里 | 我做的设计 | 想观察什么 |
+| --- | --- | --- |
+| 第一次收获后 | 再解锁属性工具，用花期信息调整亲本，然后教学人工授粉 | 玩家能否用刚看到的属性解释自己的操作 |
+| 古代三系制种 | 让玩家自己选恢复系。河湾系制种量多，山前系后代成熟快 | 玩家能否区分当批制种数量与下一季粮食成熟速度 |
+| 两系试验 | 两个地区的季节条件不同，玩家可以换地，也可以快进到下一季 | 玩家会先比较两地条件，还是直接连续快进 |
+
+## 我的思路与贡献
+
+我用穿越器给每轮经营一个明确目的。玩家知道为什么攒贝壳，也知道下一次穿越在等什么。进入新时期后，育种的进步同样需要看得见。从一份人工授粉得到的种子，到分别维护亲本、批量供应杂交种，玩家逐步获得管理更大一片田的能力。
+
+我提出产品方向、穿越故事和时代循环，决定先种植再教学授粉，并提出按当地季节选址以及允许快进。我用 AI 协助核对育种背景、展开设计方案、编写和打包原型、运行技术检查。
+
+v0.2.0 已通过 Windows 程序启动检查，并跑通开局到交付种子的游戏逻辑。玩家能否理解制种取舍、是否愿意在办公时持续打开窗口，仍待试玩。嫁接和一系育种处于设计阶段。Steam 处于提交前阶段。
 
 ## 从源码运行
 
-在 Windows 使用 Node.js 和 npm。运行 `npm ci` 安装依赖，`npm start` 启动，`npm run package:win` 打包。目标目录为 dist/HarvestEras-win32-x64。
+项目使用 Electron、HTML、CSS 和 JavaScript。在 Windows 上运行 `npm ci` 安装依赖，`npm start` 启动，`npm run package:win` 打包。
 
-## Steamworks 构建交接
-
-将 dist/HarvestEras-win32-x64 的目录内容作为 Windows 64 位 depot 内容。Steamworks 启动文件填 HarvestEras.exe，启动目录为 depot 根。需要在 Steamworks 创建关联正式游戏的 Demo App，配置实际 App ID、depot ID 和启动选项，再使用 SteamPipe 上传，先在测试分支下载并复测存档、退出和重启。准备商店素材与构建审核，审核后执行发布。
-
-- [Steamworks Demo 文档](https://partner.steamgames.com/doc/store/application/demos)
-- [SteamPipe 上传文档](https://partner.steamgames.com/doc/sdk/upload)
-
-当前 Windows 构建采用 Electron，存档为本机数据。Demo 尚处于 Steam 提交前阶段。
+文档版本 261210 AMD#3 · Windows Demo v0.2.0
