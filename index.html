@@ -3,12 +3,18 @@
 <head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>拾穗纪 · 桌面农场</title><link rel="stylesheet" href="farm.css"></head>
 <body>
 <main class="shell">
-<header><div><small>桌面农场 · 261209 AMD#2</small><h1>拾穗纪</h1></div><div class="wallet"><span id="era"></span><strong id="cash"></strong></div></header>
+<header><div><small>桌面农场 · 261213 AMD#4</small><h1>拾穗纪</h1></div><button id="planOpen">稻田试排</button><div class="wallet"><span id="era"></span><strong id="cash"></strong></div></header>
 <nav id="trail" aria-label="育种进度"></nav>
 <section class="landscape" aria-label="田间"><div class="sun"></div><div class="hill"></div><div id="plots"></div><div id="weather"></div></section>
 <div class="lower"><section class="card" id="task"></section><section class="card ledger"><h2>田间手记</h2><ol id="log"></ol></section></div>
 <section id="desktop-tools" class="desktop-tools" hidden><button id="pin" type="button" aria-pressed="false">窗口置顶</button><label><input type="checkbox" id="background"> 办公时自动做工</label><span>电脑活跃时每 4 秒推进一次当前农活</span></section><footer><button id="compact" type="button">紧凑模式</button><span>游戏窗口内按空格做工 · 自动保存</span><button id="reset" type="button">重开</button></footer>
 <div id="notice" role="status" aria-live="polite"></div>
 </main>
+<dialog id="plan" aria-labelledby="planTitle">
+<header><h2 id="planTitle">杂交水稻 · 两季试排</h2><button id="planClose">返回主线</button></header>
+<p>春初有 1 批母本。点选田块，试着在夏末攒下 8 袋杂交种，并留下至少 1 批母本。</p>
+<div id="planBody"></div>
+<footer><button id="planReset">清空试排</button>试排独立于主线，不消耗库存。</footer>
+</dialog>
 <script src="farm.js"></script>
 </body></html>

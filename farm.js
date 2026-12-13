@@ -1,4 +1,6 @@
 "use strict";
+// 261213 AMD#2 · v0.3.1
+
 const key = "harvest-era-demo-v1";
 const seasons = ["春", "夏", "秋", "冬"];
 const phases = ["捡贝壳", "基础种植", "读懂属性", "人工授粉", "修复穿越器", "三系制种", "两系制种", "本轮完成"];
@@ -44,6 +46,29 @@ function temp() { return places[s.region].weather[s.season]; }
 function ancientCropReady() { return s.ancientCrop && Date.now() >= s.ancientCrop.readyAt; }
 function fieldUsed() { return s.used?.[s.region] === (s.cycle || 0); }
 function cropTimer() { return '<p id="timer"></p><progress id="growth" max="8" value="0" aria-label="生长进度"></progress>'; }
+function batches(){
+  const stock=new Map();
+  for(let i=0;i<s.f1;i++){
+    const batch=s.batchIds?.[i], variety=s.lots?.[i]||s.father;
+    const id=batch || 'old-'+variety;
+    if(!stock.has(id))stock.set(id,{i,batch,variety,n:0});
+    stock.get(id).n++;
+  }
+  return [...stock.values()];
+}
+function stockList(){
+  return batches().map(({i,batch,variety,n})=>
+    '<div class="stock"><span>'+(batch?'第 '+batch+' 批':'旧种')+' · '+fathers[variety].name+' · '+n+' 袋</span>'+
+    button('plant-'+i,'播 1 袋 · 留 '+(n-1)+' 袋',!s.ancientCrop)+'</div>').join('') || '<p>暂无种子。先收取母本种，再选恢复系制种。</p>';
+}
+function orders() {
+  return '<div class="order"><strong>可选委托 · 完成后在手记盖章</strong><br>' +
+    (s.early ? '✓ ' : '○ ') + '早市粮铺 · 卖出成熟用时不超过 5 秒的粮食<br>' +
+    (s.store ? '✓ ' : '○ ') + '扩田留种 · 卖粮时同批还剩 3 袋以上</div>';
+}
+function stamps(){
+  return [s.early && "早市",s.store && "扩田",s.reserve && "丰仓"].filter(Boolean).join(" · ") || "尚无印章";
+}
 function render() {
   const p = s.phase;
   $("era").textContent = p < 5 ? "原始社会 · 火山脚下" : "古代社会 · 战时稻田";
@@ -74,7 +99,7 @@ function render() {
       (s.job<4 ? button("work",s.mode==="pollinate" ? steps[s.job]+" · 空格" : "拾贝壳 · 空格",true,true)
         : button("sample","收取标记亲本的试验种",true,true)) + '<p class="hint">完成 ' + s.job + ' / 4 步</p>';
   } else if (p === 4) {
-    cards = plot("🌋","火山","献祭换取泥土或修复零件") + plot("🌾","试验种","亲本甲 × 亲本乙");
+    cards = plot("🌋","火山","献祭换取泥土或修复零件") + plot("🌾","试验种","山地稻 × 河边稻");
     body = '<p>聚落仍缺粮。日志留下“批量增产”任务，等待未来的制种方法。</p><div class="actions">' +
       button("work","拾贝壳 · 空格") + button("mud","献祭 1 贝壳换火山泥",s.cash>=1&&!s.mud) +
       button("jump","献祭 3 贝壳，修复并穿越",s.cash>=3,true) + '</div>';
@@ -84,30 +109,41 @@ function render() {
       plot("🌱","种仓","母本 " + s.a + " 批 · 杂交种 " + s.f1 + " 袋");
     body = '<p>保持系帮助不育系留种。恢复系帮助生产可播种的杂交种。两块田都从不育系行收种。</p>' +
       '<label for="father">选择恢复系 </label>' + select("father",fathers,s.father) +
-      '<p class="stats">每批预计 ' + f.seeds + ' 袋杂交种 · 子代 ' + f.maturity + ' 秒成熟（试玩节奏）</p>' +
+      '<p class="stats">每批预计 ' + (f.seeds+(s.mud?1:0)) + ' 袋杂交种 · 子代 ' + f.maturity + ' 秒成熟（试玩节奏）</p>' +
       '<div class="actions">' + button("maintain","收取母本种") + button("three","用 1 批母本制杂交种",s.a>0,true) +
       button("work","替田主做工 · 空格") + button("two","花 3 铜钱解锁两系试验",s.cash>=3&&(s.f1>0||s.sold)) + '</div>' +
       '<p id="ancient-crop-status" class="hint"></p><div class="actions">' +
-      button("plantHybrid","播种「"+fathers[s.lots?.[0] || s.father].name+"」杂交种",s.f1>0&&!s.ancientCrop) +
-      button("sellHybrid","收割并卖粮",ancientCropReady()) + '</div>';
+      stockList() +
+      button("sellHybrid","收割并卖粮",ancientCropReady()) + '</div>' + orders() +
+      '<p class="hint">可选择不同批次播种，未播的种子留在种仓。进入两系后本阶段结束。</p>';
   } else if (p === 6) {
     const upcoming = places[s.region].weather[(s.season+1)%4];
     cards = Object.values(places).map(v => plot("🏞️",v.name,v.weather.map((w,i)=>seasons[i]+" "+w).join(" · "))).join("");
     cards += plot("🌱","种仓","光温敏母本 " + s.light + " 批 · 两系杂交种 " + s.twoSeeds + " 袋");
     body = '<p>这份母本在凉季可自交繁种，在暖季可与父本制杂交种。换地点或等待季节变化都能改变条件。</p>' +
-      '<label for="region">试验地 </label>' + select("region",places,s.region) +
-      '<p class="stats">当前可做：' + (fieldUsed() ? "本季已收种" : {凉:"繁殖母本",暖:"杂交制种",休耕:"休耕"}[temp()]) +
+      '<div class="paddies">'+Object.entries(places).map(([id,place])=>{
+        const used=s.used?.[id]===(s.cycle||0), w=place.weather[s.season];
+        const effect=used?"本季已收":w==="凉"?"繁殖 · 母本 +2 批":w==="暖"?(s.light?"制种 · 母本 −1 批，种子 +4 袋":"缺少母本"):"休耕";
+        return '<button class="field" aria-pressed="'+(s.region===id)+'" data-act="field-'+id+'">'+place.name+' · '+w+'<br>'+effect+'</button>';
+      }).join("")+'</div>' +
+      '<p class="stats">'+places[s.region].name+' · 当前可做：' + (fieldUsed() ? "本季已收种" : {凉:"繁殖母本",暖:"杂交制种",休耕:"休耕"}[temp()]) +
       ' · 下一季：' + seasons[(s.season+1)%4] + ' / ' + upcoming + '</p>' +
       '<div class="actions">' + button("season","快进到下一季") +
       button("increase","繁殖母本",temp()==="凉"&&!fieldUsed()) + button("cross","用 1 批母本制杂交种",temp()==="暖"&&s.light>0&&!fieldUsed(),true) +
-      button("finish","提交种子，换穿越零件",s.twoSeeds>0) + '</div>';
+      button("finish","交付 4 袋，换穿越零件",s.twoSeeds>=4) + '</div>' +
+      '<div class="order">可选 · 丰仓印章　首年夏末前交付 8 袋，留 1 批母本<br>' +
+      ((s.cycle||0)>1 ? '本轮已过夏末，仍可正常交付。' :
+        button("bulk","交付 8 袋并留种",(s.light>=1&&s.twoSeeds>=8))) + '</div>';
   } else {
     cards = plot("🌾","种子已交付","产量任务已找到可规模复制的方案") + plot("🧰","穿越器","零件已装好");
-    body = '<p>你完成了从第一次播种到两系制种的试玩。可以重开，试另一份恢复系或换一种季节安排。</p>';
+    body = '<p>本轮交付了 ' + (s.delivered||4) + ' 袋种子，留下 ' + s.light + ' 批母本。可以重开，试另一份恢复系或换一种季节安排。</p>';
   }
   $("plots").innerHTML = cards;
   $("task").innerHTML = "<h2>"+phases[p]+"</h2>"+body;
-  $("log").innerHTML = s.logs.map(x=>"<li>"+x+"</li>").join("");
+  $("log").innerHTML = (p>=4 ? '<li>试验种 · 山地稻 × 河边稻</li>' : '') +
+    (p>=5 ? '<li>本轮印章 · '+stamps()+'</li>' : '') +
+    (s.lastLot ? '<li>最近一批 · 不育系 × '+fathers[s.lastLot].name+'</li>' : '') +
+    s.logs.map(x=>"<li>"+x+"</li>").join("");
   timer();
 }
 function timer() {
@@ -144,36 +180,53 @@ function act(name) {
   if (name==="mud"&&p===4&&s.cash>=1&&!s.mud) { s.cash--; s.mud=true; record("获得火山泥，古代试验田首次制种时可额外收 1 袋种。"); }
   if (name==="jump"&&p===4&&s.cash>=3) { s.cash=Math.floor((s.cash-3)/2); s.phase++; record("进入古代。剩余贝壳按 2:1 兑换铜钱。"); }
   if (name==="maintain"&&p===5) { s.a++; record("从不育系行收取一批母本种。"); }
-  if (name==="three"&&p===5&&s.a>0) { const f=fathers[s.father]; s.a--; s.f1+=f.seeds; const lots=(s.lots ||= []); for(let i=0;i<f.seeds;i++) lots.push(s.father); if(s.mud) {s.mud=false; s.f1++; lots.push(s.father); record("施入火山泥，本批额外收获 1 袋种。");} else record("采用"+f.name+"，收获 "+f.seeds+" 袋杂交种。"); }
-  if (name==="plantHybrid"&&p===5&&s.f1>0&&!s.ancientCrop) {
-    const variety=s.lots?.shift() || s.father;
+  if (name==="three"&&p===5&&s.a>0) { const f=fathers[s.father];
+    s.lastLot=s.father;
+    s.batch=(s.batch||0)+1;
+    s.batchIds ||= Array(s.f1).fill(null);
+    s.lots ||= Array(s.f1).fill(s.father);
+    for(let i=0;i<f.seeds+(s.mud?1:0);i++) s.batchIds.push(s.batch);
+    s.a--; s.f1+=f.seeds; const lots=(s.lots ||= []); for(let i=0;i<f.seeds;i++) lots.push(s.father); if(s.mud) {s.mud=false; s.f1++; lots.push(s.father); record("施入火山泥，本批额外收获 1 袋种。");} else record("采用"+f.name+"，收获 "+f.seeds+" 袋杂交种。"); }
+  if ((name==="plantHybrid"||/^plant-[0-9]+$/.test(name))&&p===5&&s.f1>0&&!s.ancientCrop) {
+    const i=name==="plantHybrid"?0:Number(name.slice(6));
+    if(i>=s.f1)return;
+    const variety=s.lots?.splice(i,1)[0] || s.father;
     s.f1--;
-    s.ancientCrop={readyAt:Date.now()+fathers[variety].maturity*1000};
+    s.ancientCrop={variety,batch:s.batchIds?.splice(i,1)[0],readyAt:Date.now()+fathers[variety].maturity*1000};
     record("播下"+fathers[variety].name+"的杂交种。");
   }
   if (name==="sellHybrid"&&p===5&&ancientCropReady()) {
+    const crop=s.ancientCrop;
+    if(crop.variety && fathers[crop.variety].maturity<=5) s.early=true;
+    if(crop.batch && s.batchIds.filter(id=>id===crop.batch).length>=3) s.store=true;
     s.ancientCrop=null; s.cash+=4; s.sold=true;
     record("出售生产田的粮食，获得 4 铜钱。");
   }
   if (name==="two"&&p===5&&s.cash>=3&&(s.f1>0||s.sold)) { s.cash-=3; s.phase++; s.light=1; s.twoSeeds=0; record("拿到光温敏母本。查看两地的季节，再安排制种。"); }
+  if (p===6 && name.startsWith("field-") && Object.hasOwn(places,name.slice(6))) s.region=name.slice(6);
   if (name==="season"&&p===6) { s.season=(s.season+1)%4; s.cycle=(s.cycle||0)+1; record("试验时间推进到"+seasons[s.season]+"季。"); }
   if (name==="increase"&&p===6&&temp()==="凉"&&!fieldUsed()) { useField(); s.light+=2; record("母本在凉季繁殖，种仓增加 2 批母本。"); }
-  if (name==="cross"&&p===6&&temp()==="暖"&&s.light>0&&!fieldUsed()) { useField(); s.light--; s.twoSeeds+=4; record("收获 4 袋两系杂交种。"); }
-  if (name==="finish"&&p===6&&s.twoSeeds>0) { s.phase++; record("村民收下杂交种，交给你穿越零件。"); }
+  if (name==="cross"&&p===6&&temp()==="暖"&&s.light>0&&!fieldUsed()) { useField(); s.light--; s.twoSeeds+=4; record(seasons[s.season]+"季 · "+places[s.region].name+"收获 4 袋两系杂交种。"); }
+  if(p===6 && ((name==="finish"&&s.twoSeeds>=4) ||
+      (name==="bulk"&&s.twoSeeds>=8&&s.light>=1&&(s.cycle||0)<=1))){
+    s.reserve=name==="bulk"; s.delivered=s.reserve?8:4;
+    s.twoSeeds-=s.delivered; s.phase++;
+    record(s.reserve?"村民收下八袋种，盖上丰仓印章。":"村民收下四袋种，交给你穿越零件。");
+  }
   save();
   render();
 }
 $("task").addEventListener("click",e=>{const b=e.target.closest("button[data-act]"); if(b) act(b.dataset.act);});
 $("task").addEventListener("change",e=>{
   if(e.target.id==="father"&&Object.hasOwn(fathers,e.target.value)) s.father=e.target.value;
-  if(e.target.id==="region"&&Object.hasOwn(places,e.target.value)) s.region=e.target.value;
+
   save(); render(); $(e.target.id)?.focus();
 });
 window.addEventListener("keydown",e=>{
-  if(e.code==="Space" && !e.target.closest("button, select, input")) { e.preventDefault(); if(!e.repeat) act("work"); }
+  if(!$("plan").open && e.code==="Space" && !e.target.closest("button, select, input")) { e.preventDefault(); if(!e.repeat) act("work"); }
 });
 $("compact").onclick=()=>{const on=document.body.classList.toggle("tight"); $("compact").textContent=on?"展开模式":"紧凑模式";};
-$("reset").onclick=()=>{if(confirm("清除当前进度并从头试玩？")) {s=fresh(); if (window.farmDesktop) $("background").checked=false; save(); render();}};
+$("reset").onclick=()=>{if(confirm("清除本轮稻田进度和委托印章？")) {s=fresh(); if (window.farmDesktop) $("background").checked=false; save(); render();}};
 setInterval(timer,250);
 render();
 
@@ -197,3 +250,49 @@ if (window.farmDesktop) {
     if (s.background && !document.hasFocus() && idle < 4 && [0,3,4,5].includes(s.phase)) act("work");
   }, 4000);
 }
+
+// A planning sandbox. Each bit selects one region in one season.
+let planMask=0;
+function projectRice(mask){
+  let light=1, seeds=0, blocked=0;
+  const fields=[], totals=[];
+  for(const season of [0,1]){
+    for(const [id,place] of Object.entries(places)){
+      const bit=1<<fields.length, selected=!!(mask&bit);
+      const cool=place.weather[season]==="凉";
+      const missing=selected&&!cool&&!light;
+      if(missing)blocked++;
+      else if(selected){
+        if(cool)light+=2;
+        else{light--;seeds+=4}
+      }
+      fields.push({season,id,bit,selected,missing,cool});
+    }
+    totals.push({light,seeds});
+  }
+  return {fields,totals,light,seeds,blocked,bulk:light>=1&&seeds>=8};
+}
+function drawPlan(){
+  const p=projectRice(planMask);
+  $("planBody").innerHTML=p.totals.map(({light,seeds},i)=>
+    '<section class="season"><h3>'+seasons[i]+'季</h3><div class="paddies">'+
+    p.fields.filter(f=>f.season===i).map(f=>
+      '<button class="plotChoice" data-bit="'+f.bit+'" aria-pressed="'+f.selected+'">'+
+      '<strong>'+places[f.id].name+' · '+(f.cool?'凉':'暖')+'</strong><br>'+
+      (f.cool?'繁殖母本　+2 批':'制种　−1 批 → 4 袋')+
+      '<br><small>'+(f.missing?'缺少母本 · 未执行':f.selected?'✓ 已安排':'点击安排')+'</small></button>').join('')+
+    '</div><p>季末　母本 <b>'+light+'</b> 批　杂交种 <b>'+seeds+'</b> 袋</p></section>').join('')+
+    '<div class="order" role="status">'+(p.bulk?'丰仓达标 · 交付 8 袋后还能留下 '+p.light+' 批母本。':
+    p.seeds>=4?'可交付 4 袋。丰仓还差 '+Math.max(0,8-p.seeds)+' 袋种子、'+Math.max(0,1-p.light)+' 批母本。':
+    '尚未达到主线目标。试着在温暖的田里制种。')+
+    (p.blocked?' 有 '+p.blocked+' 块田缺母本，未计入产量。':'')+'</div>';
+}
+$("planOpen").onclick=()=>{drawPlan();$("plan").showModal()};
+$("planClose").onclick=()=>$("plan").close();
+$("planReset").onclick=()=>{planMask=0;drawPlan()};
+$("planBody").addEventListener("click",e=>{
+  const b=e.target.closest("[data-bit]");
+  if(!b)return;
+  planMask^=Number(b.dataset.bit);drawPlan();
+  $("planBody").querySelector('[data-bit="'+b.dataset.bit+'"]')?.focus();
+});

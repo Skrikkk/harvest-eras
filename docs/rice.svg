@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 280" width="810" height="280" font-family="Microsoft YaHei,sans-serif" font-size="15" fill="#243d32"><rect width="810" height="280" rx="14" fill="#faf7eb"/>
+<text x="65" y="30" font-weight="bold">母本库存（批）</text>
+<path d="M65 186h290" stroke="#d9d8cc"/><text x="39" y="191">0</text>
+<path d="M65 144h290" stroke="#d9d8cc"/><text x="39" y="149">1</text>
+<path d="M65 102h290" stroke="#d9d8cc"/><text x="39" y="107">2</text>
+<path d="M65 60h290" stroke="#d9d8cc"/><text x="39" y="65">3</text>
+<text text-anchor="middle" x="65" y="211">春初</text>
+<text text-anchor="middle" x="210" y="211">春末</text>
+<text text-anchor="middle" x="355" y="211">夏末</text>
+<polyline points="65,144 210,186" stroke="#985433" fill="none" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="65" cy="144" r="7" fill="#985433"/>
+<circle cx="210" cy="186" r="7" fill="#985433"/>
+<text x="80" y="254" fill="#985433">● 春季交付</text>
+<polyline points="65,144 210,102 355,144" stroke="#23634a" fill="none" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="65" cy="144" r="5" fill="#23634a"/>
+<circle cx="210" cy="102" r="5" fill="#23634a"/>
+<circle cx="355" cy="144" r="5" fill="#23634a"/>
+<text x="315" y="254" fill="#23634a">● 春夏各制一批</text>
+<polyline points="65,144 210,60 355,144" stroke="#395b94" fill="none" stroke-width="3" stroke-dasharray="6 5"/>
+<circle cx="65" cy="144" r="3" fill="#395b94"/>
+<circle cx="210" cy="60" r="3" fill="#395b94"/>
+<circle cx="355" cy="144" r="3" fill="#395b94"/>
+<text x="550" y="254" fill="#395b94">● 夏季集中制种</text>
+<text x="455" y="30" font-weight="bold">杂交种库存（袋）</text>
+<path d="M455 186h290" stroke="#d9d8cc"/><text x="429" y="191">0</text>
+<path d="M455 123h290" stroke="#d9d8cc"/><text x="429" y="128">4</text>
+<path d="M455 60h290" stroke="#d9d8cc"/><text x="429" y="65">8</text>
+<text text-anchor="middle" x="455" y="211">春初</text>
+<text text-anchor="middle" x="600" y="211">春末</text>
+<text text-anchor="middle" x="745" y="211">夏末</text>
+<polyline points="455,186 600,123" stroke="#985433" fill="none" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="455" cy="186" r="7" fill="#985433"/>
+<circle cx="600" cy="123" r="7" fill="#985433"/>
+<polyline points="455,186 600,123 745,60" stroke="#23634a" fill="none" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="455" cy="186" r="5" fill="#23634a"/>
+<circle cx="600" cy="123" r="5" fill="#23634a"/>
+<circle cx="745" cy="60" r="5" fill="#23634a"/>
+<polyline points="455,186 600,186 745,60" stroke="#395b94" fill="none" stroke-width="3" stroke-dasharray="6 5"/>
+<circle cx="455" cy="186" r="3" fill="#395b94"/>
+<circle cx="600" cy="186" r="3" fill="#395b94"/>
+<circle cx="745" cy="60" r="3" fill="#395b94"/>
+</svg>

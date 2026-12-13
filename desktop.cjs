@@ -1,4 +1,5 @@
 "use strict";
+// 261213 AMD#2 · v0.3.1
 const { app, BrowserWindow, ipcMain, powerMonitor, screen } = require("electron");
 const path = require("node:path");
 
@@ -34,7 +35,7 @@ function openFarm() {
     window.webContents.once("did-finish-load", async () => {
       try {
         const ready = await window.webContents.executeJavaScript(
-          'Boolean(window.farmDesktop && document.querySelector("#task h2") && document.querySelector("#desktop-tools")?.hidden === false)'
+          '(() => { document.querySelector("#planOpen").click(); const ok = document.querySelector("#plan").open && document.querySelectorAll(".plotChoice").length === 4; document.querySelector("#planClose").click(); return Boolean(ok && window.farmDesktop && document.querySelector("#task h2") && document.querySelector("#desktop-tools")?.hidden === false); })()'
         );
         clearTimeout(watchdog);
         app.exit(ready ? 0 : 1);
