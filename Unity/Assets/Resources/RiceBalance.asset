@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c710c47171f4443190dc764f824c91ab, type: 3}
+  m_Name: RiceBalance
+  m_EditorClassIdentifier:
+  rules:
+    pickup: 1
+    findSeed: 2
+    tools: 3
+    firstSeconds: 8
+    firstIncome: 3
+    scan: 2
+    jump: 3
+    exchange: 2
+    mudCost: 1
+    mudBonus: 1
+    mountainYield: 2
+    mountainDry: 4
+    bankYield: 4
+    bankDry: 2
+    mountainDay: 3
+    bankDay: 3
+    tolerance: 0
+    workPerStep: 1
+    maintain: 1
+    costThree: 1
+    riverBags: 4
+    riverSeconds: 6
+    hillBags: 2
+    hillSeconds: 4
+    sale: 4
+    wage: 1
+    unlock: 3
+    starting: 1
+    increase: 2
+    costTwo: 1
+    bags: 4
+    vSpring: 0
+    vSummer: 1
+    vAutumn: 0
+    vWinter: 2
+    sSpring: 1
+    sSummer: 1
+    sAutumn: 1
+    sWinter: 2
+    early: 5
+    keep: 3
+    standard: 4
+    bulk: 8
+    reserve: 1
+    deadline: 2
+    debounce: 140
+    autoSeconds: 4
+    idleSeconds: 4

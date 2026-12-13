@@ -2,3 +2,21 @@ node_modules/
 dist/
 distribution/
 *.log
+
+# 261213 AMD#1 · Unity local artifacts
+/Unity/[Ll]ibrary/
+/Unity/[Tt]emp/
+/Unity/[Oo]bj/
+/Unity/Build/
+/Unity/Builds/
+/Unity/[Ll]ogs/
+/Unity/UserSettings/
+/Unity/MemoryCaptures/
+/Unity/Recordings/
+/Unity/.vs/
+/Unity/.idea/
+/Unity/*.csproj
+/Unity/*.sln*
+/Unity/*.user
+/Unity/*.pidb
+/Unity/*.unitypackage

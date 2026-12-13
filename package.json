@@ -7,7 +7,7 @@
   "main": "desktop.cjs",
   "scripts": {
     "start": "electron .",
-    "package:win": "electron-packager . HarvestEras --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=^/distribution --ignore=^/dist --ignore=^/docs --ignore=^/[.]codex --ignore=^/[.]githooks --ignore=^/node_modules --ignore=^/README.md --ignore=^/[.]gitignore"
+    "package:win": "electron-packager . HarvestEras --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --ignore=^/distribution --ignore=^/dist --ignore=^/docs --ignore=^/Unity --ignore=^/[.]codex --ignore=^/[.]githooks --ignore=^/node_modules --ignore=^/README.md --ignore=^/[.]gitignore"
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",

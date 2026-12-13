@@ -1,0 +1,49 @@
+﻿分组,参数,键,基线,草稿
+开局与兑换,每次拾取 · 贝壳,pickup,1,1
+开局与兑换,发现种子 · 贝壳,findSeed,2,2
+开局与兑换,种植工具 · 贝壳,tools,3,3
+开局与兑换,首次成熟 · 秒,firstSeconds,8,8
+开局与兑换,首收收入 · 贝壳,firstIncome,3,3
+开局与兑换,属性工具 · 贝壳,scan,2,2
+开局与兑换,穿越费用 · 贝壳,jump,3,3
+开局与兑换,兑换 1 铜钱所需贝壳,exchange,2,2
+开局与兑换,火山泥 · 贝壳,mudCost,1,1
+开局与兑换,火山泥额外袋数,mudBonus,1,1
+亲本与教学,山地稻 · 产量评级,mountainYield,2,2
+亲本与教学,山地稻 · 耐旱评级,mountainDry,4,4
+亲本与教学,河边稻 · 产量评级,bankYield,4,4
+亲本与教学,河边稻 · 耐旱评级,bankDry,2,2
+亲本与教学,山地稻 · 开花日,mountainDay,3,3
+亲本与教学,河边稻 · 开花日,bankDay,3,3
+亲本与教学,允许相差天数,tolerance,0,0
+亲本与教学,每步授粉所需做工,workPerStep,1,1
+三系制种,每次繁殖 · 母本批数,maintain,1,1
+三系制种,每次制种 · 消耗母本批数,costThree,1,1
+三系制种,河湾系 · 每批袋数,riverBags,4,4
+三系制种,河湾系 · 成熟秒数,riverSeconds,6,6
+三系制种,山前系 · 每批袋数,hillBags,2,2
+三系制种,山前系 · 成熟秒数,hillSeconds,4,4
+三系制种,卖粮 · 铜钱,sale,4,4
+三系制种,做工 · 铜钱,wage,1,1
+三系制种,解锁两系 · 铜钱,unlock,3,3
+两系供给,两系起始母本 · 批,starting,1,1
+两系供给,凉季繁殖 · 增加批数,increase,2,2
+两系供给,暖季制种 · 消耗批数,costTwo,1,1
+两系供给,暖季制种 · 产出袋数,bags,4,4
+季节与田块,凉谷 · 春,vSpring,Cool,Cool
+季节与田块,凉谷 · 夏,vSummer,Warm,Warm
+季节与田块,凉谷 · 秋,vAutumn,Cool,Cool
+季节与田块,凉谷 · 冬,vWinter,Rest,Rest
+季节与田块,暖岸 · 春,sSpring,Warm,Warm
+季节与田块,暖岸 · 夏,sSummer,Warm,Warm
+季节与田块,暖岸 · 秋,sAutumn,Warm,Warm
+季节与田块,暖岸 · 冬,sWinter,Rest,Rest
+委托与节奏,早市 · 成熟上限秒数,early,5,5
+委托与节奏,扩田 · 同批余种下限,keep,3,3
+委托与节奏,主线交付 · 袋,standard,4,4
+委托与节奏,丰仓交付 · 袋,bulk,8,8
+委托与节奏,丰仓保留母本 · 批,reserve,1,1
+委托与节奏,丰仓期限 · 首年季数,deadline,2,2
+委托与节奏,做工最短间隔 · 毫秒,debounce,140,140
+委托与节奏,自动做工间隔 · 秒,autoSeconds,4,4
+委托与节奏,系统空闲暂停阈值 · 秒,idleSeconds,4,4
